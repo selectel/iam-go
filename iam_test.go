@@ -166,6 +166,11 @@ func TestNew(t *testing.T) {
 			}
 			actual, err := New(tt.args.opts...)
 			require.ErrorIs(err, tt.expectedError)
+
+			if expected != nil {
+				// Transport.Proxy is a func. Funcs can not be compared, so we use the same transport in both clients.
+				expected.baseClient.HTTPClient.Transport = actual.baseClient.HTTPClient.Transport
+			}
 			assert.Equal(expected, actual)
 		})
 	}
