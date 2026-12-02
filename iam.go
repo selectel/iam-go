@@ -165,6 +165,7 @@ func (c *Client) validateAndSetAuthMethod() bool {
 
 func newHTTPTransport() *http.Transport {
 	return &http.Transport{
+		Proxy:                 http.ProxyFromEnvironment,
 		MaxIdleConns:          defaultMaxIdleConns,
 		IdleConnTimeout:       defaultIdleConnTimeout * time.Second,
 		TLSHandshakeTimeout:   defaultTLSHandshakeTimeout * time.Second,
