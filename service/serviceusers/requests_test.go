@@ -2,6 +2,7 @@ package serviceusers
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"testing"
 
@@ -25,6 +26,7 @@ const (
 	serviceUsersURL      = "iam/v1/service_users"
 	serviceUsersIDURL    = "iam/v1/service_users/123"
 	serviceUsersRolesURL = "iam/v1/service_users/123/roles"
+	groupsURL            = "iam/v1/service_users/123/groups"
 )
 
 func TestList(t *testing.T) {
@@ -586,6 +588,170 @@ func TestUnassignRoles(t *testing.T) {
 			err := serviceUsersAPI.UnassignRoles(ctx, tt.args.userID, tt.args.roles)
 
 			require.ErrorIs(err, tt.expectedError)
+		})
+	}
+}
+
+func TestAddGroups(t *testing.T) {
+	const method = http.MethodPut
+
+	tests := []struct {
+		name          string
+		userID        string
+		groupIDs      []string
+		prepare       func()
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:     "Test AddGroups return output",
+			userID:   "123",
+			groupIDs: []string{"g1", "g2"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t, `{"group_ids":["g1","g2"]}`, string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:     "Test AddGroups return not found error",
+			userID:   "123",
+			groupIDs: []string{"g1"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusNotFound, testdata.TestUserNotFoundErr), nil
+					})
+			},
+			expectedError: iamerrors.ErrUserNotFound,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test AddGroups return error on empty userID",
+			groupIDs:      []string{"g1"},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+		{
+			name:          "Test AddGroups return error on empty groupIDs",
+			userID:        "123",
+			groupIDs:      []string{},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+		{
+			name:          "Test AddGroups return error on nil groupIDs",
+			userID:        "123",
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare()
+
+			err := api.AddGroups(context.Background(), tt.userID, tt.groupIDs)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
+		})
+	}
+}
+
+func TestDeleteGroups(t *testing.T) {
+	const method = http.MethodDelete
+
+	tests := []struct {
+		name          string
+		userID        string
+		groupIDs      []string
+		prepare       func()
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:     "Test DeleteGroups return output",
+			userID:   "123",
+			groupIDs: []string{"g1", "g2"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t, `{"group_ids":["g1","g2"]}`, string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:     "Test DeleteGroups return not found error",
+			userID:   "123",
+			groupIDs: []string{"g1"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusNotFound, testdata.TestUserNotFoundErr), nil
+					})
+			},
+			expectedError: iamerrors.ErrUserNotFound,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test DeleteGroups return error on empty userID",
+			groupIDs:      []string{"g1"},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+		{
+			name:          "Test DeleteGroups return error on empty groupIDs",
+			userID:        "123",
+			groupIDs:      []string{},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+		{
+			name:          "Test DeleteGroups return error on nil groupIDs",
+			userID:        "123",
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare()
+
+			err := api.DeleteGroups(context.Background(), tt.userID, tt.groupIDs)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
 		})
 	}
 }

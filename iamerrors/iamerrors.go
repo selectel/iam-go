@@ -23,6 +23,7 @@ var (
 	ErrProjectIDRequired = errors.New("PROJECT_ID_REQUIRED")
 	ErrGroupIDRequired   = errors.New("GROUP_ID_REQUIRED")
 	ErrRoleIDRequired    = errors.New("ROLE_ID_REQUIRED")
+	ErrGroupIDsRequired  = errors.New("GROUP_IDS_REQUIRED")
 
 	ErrGroupNameRequired    = errors.New("GROUP_NAME_REQUIRED")
 	ErrGroupRolesRequired   = errors.New("GROUP_ROLES_REQUIRED")
@@ -83,6 +84,7 @@ var (
 		ErrProjectIDRequired.Error():               ErrProjectIDRequired,
 		ErrGroupIDRequired.Error():                 ErrGroupIDRequired,
 		ErrRoleIDRequired.Error():                  ErrRoleIDRequired,
+		ErrGroupIDsRequired.Error():                ErrGroupIDsRequired,
 		ErrGroupUserIDsRequired.Error():            ErrGroupUserIDsRequired,
 		ErrGroupNameRequired.Error():               ErrGroupNameRequired,
 		ErrGroupRolesRequired.Error():              ErrGroupRolesRequired,

@@ -69,3 +69,8 @@ const TestCreateUserInsecurePasswordErr = `{
 	"code": "REQUEST_VALIDATION_FAILED",
 	"message": "insecure_password"
 }`
+
+const TestUserNotFoundErr = `{
+	"code": "USER_NOT_FOUND",
+	"message": "User not found"
+}`

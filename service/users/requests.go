@@ -252,3 +252,52 @@ func (s *Service) manageRoles(ctx context.Context, method string, userID string,
 
 	return nil
 }
+
+// AddGroups adds the User with the given userID to Groups.
+func (s *Service) AddGroups(ctx context.Context, userID string, groupIDs []string) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+	if len(groupIDs) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
+	}
+
+	return s.manageGroups(ctx, http.MethodPut, userID, groupIDs)
+}
+
+// DeleteGroups removes the User with the given userID from Groups.
+func (s *Service) DeleteGroups(ctx context.Context, userID string, groupIDs []string) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+	if len(groupIDs) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
+	}
+
+	return s.manageGroups(ctx, http.MethodDelete, userID, groupIDs)
+}
+
+func (s *Service) manageGroups(ctx context.Context, method string, userID string, groupIDs []string) error {
+	path, err := url.JoinPath(apiVersion, "users", userID, "groups")
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+	body, err := json.Marshal(manageGroupsRequest{
+		GroupIds: groupIDs,
+	})
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   bytes.NewReader(body),
+		Method: method,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
+		return err
+	}
+
+	return nil
+}
