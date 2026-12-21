@@ -15,6 +15,9 @@ type DoRequestInput struct {
 	Body   io.Reader
 	Method string
 	Path   string
+
+	// Query contains optional URL query parameters, encoded with url.Values.Encode.
+	Query url.Values
 }
 
 type BaseClient struct {
@@ -46,6 +49,10 @@ func (bc *BaseClient) DoRequest(ctx context.Context, input DoRequestInput) ([]by
 	request, err := http.NewRequestWithContext(ctx, input.Method, url, input.Body)
 	if err != nil {
 		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	if len(input.Query) > 0 {
+		request.URL.RawQuery = input.Query.Encode()
 	}
 
 	request.Header.Set("X-Auth-Token", bc.AuthMethod.GetKeystoneToken())
