@@ -11,6 +11,7 @@ import (
 	"github.com/selectel/iam-go/internal/client"
 	"github.com/selectel/iam-go/service/s3credentials/currentuser"
 	"github.com/selectel/iam-go/service/s3credentials/panelusers"
+	"github.com/selectel/iam-go/service/s3credentials/search"
 )
 
 const apiVersion = "iam/v1"
@@ -23,6 +24,8 @@ type Service struct {
 	PanelUsers *panelusers.Service
 	// CurrentUser manages S3 Credentials of the current user.
 	CurrentUser *currentuser.Service
+	// Search searches S3 Credentials by project and user.
+	Search *search.Service
 }
 
 // New initialises Service instance with the given client.
@@ -31,6 +34,7 @@ func New(baseClient *client.BaseClient) *Service {
 		baseClient:  baseClient,
 		PanelUsers:  panelusers.New(baseClient),
 		CurrentUser: currentuser.New(baseClient),
+		Search:      search.New(baseClient),
 	}
 }
 

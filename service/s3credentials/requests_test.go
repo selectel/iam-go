@@ -250,4 +250,5 @@ func TestNewSubservices(t *testing.T) {
 
 	assert.NotNil(t, s.PanelUsers)
 	assert.NotNil(t, s.CurrentUser)
+	assert.NotNil(t, s.Search)
 }
