@@ -10,6 +10,7 @@ import (
 	"github.com/selectel/iam-go/service/federations/oidc"
 	"github.com/selectel/iam-go/service/federations/saml"
 	"github.com/selectel/iam-go/service/groups"
+	"github.com/selectel/iam-go/service/me"
 	"github.com/selectel/iam-go/service/roles"
 	"github.com/selectel/iam-go/service/s3credentials"
 	"github.com/selectel/iam-go/service/serviceusers"
@@ -60,6 +61,9 @@ type Client struct {
 
 	// Roles instance is used to make requests against Selectel IAM API and list available roles.
 	Roles *roles.Service
+
+	// Me instance is used to make requests against Selectel IAM API and get the current user (the owner of the token).
+	Me *me.Service
 
 	// S3Credentials instance is used to make requests against Selectel IAM API and manage S3 Credentials.
 	S3Credentials *s3credentials.Service
@@ -143,6 +147,7 @@ func New(opts ...Option) (*Client, error) {
 	c.ServiceUsers = serviceusers.New(c.baseClient)
 	c.Groups = groups.New(c.baseClient)
 	c.Roles = roles.New(c.baseClient)
+	c.Me = me.New(c.baseClient)
 	c.S3Credentials = s3credentials.New(c.baseClient)
 	c.SAMLFederations = saml.New(c.baseClient)
 	c.OIDCFederations = oidc.New(c.baseClient)
