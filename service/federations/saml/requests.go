@@ -84,7 +84,7 @@ func (s *Service) Exists(ctx context.Context, federationID string) (bool, error)
 		Path:   path,
 	})
 	if err != nil {
-		if errors.Is(err, iamerrors.ErrFederationNotFound) {
+		if errors.Is(err, iamerrors.ErrFederationNotFound) || errors.Is(err, iamerrors.ErrNotFound) {
 			return false, nil
 		}
 

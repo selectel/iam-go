@@ -1,6 +1,7 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -85,6 +86,10 @@ func decodeError(statusCode int, body []byte) error {
 	if statusCode == http.StatusUnauthorized {
 		errDescription := string(body)
 		return iamerrors.Error{Err: iamerrors.ErrAuthTokenUnathorized, Desc: errDescription}
+	}
+
+	if statusCode == http.StatusNotFound && len(bytes.TrimSpace(body)) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrNotFound, Desc: "Resource was not found."}
 	}
 
 	var eg ErrorGeneric

@@ -80,6 +80,57 @@ func TestDoRequest(t *testing.T) {
 			expectedBody:  nil,
 			expectedError: iamerrors.ErrForbidden,
 		},
+		{
+			name: "Test DoRequest GET 404 with empty body",
+			args: args{
+				method: http.MethodGet,
+				url:    testdata.TestURL,
+				body:   nil,
+			},
+			prepare: func() {
+				httpmock.RegisterResponder(http.MethodGet, testdata.TestURL,
+					func(r *http.Request) (*http.Response, error) {
+						resp := httpmock.NewStringResponse(404, "")
+						return resp, nil
+					})
+			},
+			expectedBody:  nil,
+			expectedError: iamerrors.ErrNotFound,
+		},
+		{
+			name: "Test DoRequest GET 404 with whitespace body",
+			args: args{
+				method: http.MethodGet,
+				url:    testdata.TestURL,
+				body:   nil,
+			},
+			prepare: func() {
+				httpmock.RegisterResponder(http.MethodGet, testdata.TestURL,
+					func(r *http.Request) (*http.Response, error) {
+						resp := httpmock.NewStringResponse(404, " \n")
+						return resp, nil
+					})
+			},
+			expectedBody:  nil,
+			expectedError: iamerrors.ErrNotFound,
+		},
+		{
+			name: "Test DoRequest GET 500 with empty body",
+			args: args{
+				method: http.MethodGet,
+				url:    testdata.TestURL,
+				body:   nil,
+			},
+			prepare: func() {
+				httpmock.RegisterResponder(http.MethodGet, testdata.TestURL,
+					func(r *http.Request) (*http.Response, error) {
+						resp := httpmock.NewStringResponse(500, "")
+						return resp, nil
+					})
+			},
+			expectedBody:  nil,
+			expectedError: iamerrors.ErrInternalAppError,
+		},
 	}
 
 	for _, tt := range tests {

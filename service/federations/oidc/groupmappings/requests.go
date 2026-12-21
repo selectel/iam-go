@@ -148,7 +148,8 @@ func (s *Service) Exists(
 	if err != nil {
 		if errors.Is(err, iamerrors.ErrFederationNotFound) ||
 			errors.Is(err, iamerrors.ErrGroupNotFound) ||
-			errors.Is(err, iamerrors.ErrUserOrGroupNotFound) {
+			errors.Is(err, iamerrors.ErrUserOrGroupNotFound) ||
+			errors.Is(err, iamerrors.ErrNotFound) {
 			return false, nil
 		}
 

@@ -56,6 +56,9 @@ var (
 
 	ErrInputDataRequired = errors.New("INPUT_DATA_REQUIRED")
 
+	// ErrNotFound is returned when the API responds 404 without an error body (e.g. to HEAD requests).
+	ErrNotFound = errors.New("NOT_FOUND")
+
 	ErrInternalAppError = errors.New("INTERNAL_APP_ERROR")
 
 	ErrUnknown = errors.New("UNKNOWN_ERROR")
@@ -102,6 +105,7 @@ var (
 		ErrUserRolesRequired.Error():               ErrUserRolesRequired,
 		ErrUserEmailRequired.Error():               ErrUserEmailRequired,
 		ErrInputDataRequired.Error():               ErrInputDataRequired,
+		ErrNotFound.Error():                        ErrNotFound,
 		ErrInternalAppError.Error():                ErrInternalAppError,
 		ErrUnknown.Error():                         ErrUnknown,
 	}
