@@ -418,7 +418,7 @@ func TestResendInvite(t *testing.T) {
 			},
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodPatch, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
+					http.MethodPost, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusNoContent, "")
 						return resp, nil
 					})
@@ -432,7 +432,7 @@ func TestResendInvite(t *testing.T) {
 			},
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodPatch, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
+					http.MethodPost, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusForbidden, testdata.TestDoRequestErr)
 						return resp, nil
 					})

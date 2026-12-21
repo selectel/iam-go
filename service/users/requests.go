@@ -192,7 +192,7 @@ func (s *Service) ResendInvite(ctx context.Context, userID string) error {
 
 	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
 		Body:   nil,
-		Method: http.MethodPatch,
+		Method: http.MethodPost,
 		Path:   path,
 	})
 	if err != nil {
