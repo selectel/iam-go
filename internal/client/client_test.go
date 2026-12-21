@@ -16,6 +16,7 @@ import (
 	"github.com/selectel/iam-go/internal/client/testdata"
 )
 
+//nolint:funlen // This is a test function.
 func TestDoRequest(t *testing.T) {
 	type args struct {
 		body   io.Reader

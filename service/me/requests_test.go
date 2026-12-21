@@ -39,6 +39,7 @@ func TestGet(t *testing.T) {
 		{
 			name: "return federated user",
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(
 					http.MethodGet, testdata.TestURL+meURL, func(r *http.Request) (*http.Response, error) {
 						assert.Equal(t, testdata.TestToken, r.Header.Get("X-Auth-Token"))
@@ -94,6 +95,7 @@ func TestListGroups(t *testing.T) {
 		{
 			name: "return groups",
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(
 					http.MethodGet, testdata.TestURL+meGroupsURL, func(r *http.Request) (*http.Response, error) {
 						assert.Equal(t, testdata.TestToken, r.Header.Get("X-Auth-Token"))

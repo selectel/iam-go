@@ -143,6 +143,7 @@ func TestCreate(t *testing.T) {
 			credName:  "n",
 			projectID: "p",
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(http.MethodPost, listURL, func(r *http.Request) (*http.Response, error) {
 					body, err := io.ReadAll(r.Body)
 					require.NoError(t, err)

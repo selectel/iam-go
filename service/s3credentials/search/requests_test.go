@@ -61,6 +61,7 @@ func runSearchTests(t *testing.T, resourceURL string, call searchFunc) {
 			name:  "sends only project_id and returns credentials",
 			input: Request{ProjectID: "p1"},
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(http.MethodGet, resourceURL, func(r *http.Request) (*http.Response, error) {
 					assert.Equal(t, "project_id=p1", r.URL.RawQuery)
 					return httpmock.NewStringResponse(http.StatusOK, testdata.TestSearchCredentialsResponse), nil
@@ -73,6 +74,7 @@ func runSearchTests(t *testing.T, resourceURL string, call searchFunc) {
 			name:  "sends project_id and user_id",
 			input: Request{ProjectID: "p1", UserID: "u1"},
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(http.MethodGet, resourceURL, func(r *http.Request) (*http.Response, error) {
 					assert.Equal(t, "p1", r.URL.Query().Get("project_id"))
 					assert.Equal(t, "u1", r.URL.Query().Get("user_id"))

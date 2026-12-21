@@ -789,6 +789,7 @@ func TestAccess(t *testing.T) {
 				Roles:    []roles.Role{{ProjectID: "p1", RoleName: Member, Scope: "project"}},
 			},
 			prepare: func(t *testing.T) {
+				t.Helper()
 				httpmock.RegisterResponder(
 					method, testdata.TestURL+accessURL, func(r *http.Request) (*http.Response, error) {
 						body, err := io.ReadAll(r.Body)
