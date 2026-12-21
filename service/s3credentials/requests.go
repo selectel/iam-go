@@ -9,6 +9,8 @@ import (
 
 	"github.com/selectel/iam-go/iamerrors"
 	"github.com/selectel/iam-go/internal/client"
+	"github.com/selectel/iam-go/service/s3credentials/currentuser"
+	"github.com/selectel/iam-go/service/s3credentials/panelusers"
 )
 
 const apiVersion = "iam/v1"
@@ -16,12 +18,19 @@ const apiVersion = "iam/v1"
 // Service is used to communicate with the S3 Credentials API.
 type Service struct {
 	baseClient *client.BaseClient
+
+	// PanelUsers manages S3 Credentials of Panel Users.
+	PanelUsers *panelusers.Service
+	// CurrentUser manages S3 Credentials of the current user.
+	CurrentUser *currentuser.Service
 }
 
 // New initialises Service instance with the given client.
 func New(baseClient *client.BaseClient) *Service {
 	return &Service{
-		baseClient: baseClient,
+		baseClient:  baseClient,
+		PanelUsers:  panelusers.New(baseClient),
+		CurrentUser: currentuser.New(baseClient),
 	}
 }
 
