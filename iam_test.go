@@ -14,6 +14,7 @@ import (
 	"github.com/selectel/iam-go/service/federations/saml"
 	"github.com/selectel/iam-go/service/groups"
 	"github.com/selectel/iam-go/service/me"
+	"github.com/selectel/iam-go/service/projects"
 	"github.com/selectel/iam-go/service/roles"
 	"github.com/selectel/iam-go/service/s3credentials"
 	"github.com/selectel/iam-go/service/serviceusers"
@@ -67,6 +68,7 @@ func TestNew(t *testing.T) {
 					Groups:          groups.New(baseClient),
 					Roles:           roles.New(baseClient),
 					Me:              me.New(baseClient),
+					Projects:        projects.New(baseClient),
 					S3Credentials:   s3credentials.New(baseClient),
 					SAMLFederations: saml.New(baseClient),
 					OIDCFederations: oidc.New(baseClient),
@@ -113,6 +115,7 @@ func TestNew(t *testing.T) {
 					Groups:          groups.New(baseClient),
 					Roles:           roles.New(baseClient),
 					Me:              me.New(baseClient),
+					Projects:        projects.New(baseClient),
 					S3Credentials:   s3credentials.New(baseClient),
 					SAMLFederations: saml.New(baseClient),
 					OIDCFederations: oidc.New(baseClient),
@@ -152,6 +155,7 @@ func TestNew(t *testing.T) {
 					Groups:          groups.New(baseClient),
 					Roles:           roles.New(baseClient),
 					Me:              me.New(baseClient),
+					Projects:        projects.New(baseClient),
 					S3Credentials:   s3credentials.New(baseClient),
 					SAMLFederations: saml.New(baseClient),
 					OIDCFederations: oidc.New(baseClient),
