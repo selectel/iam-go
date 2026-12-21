@@ -384,3 +384,125 @@ func TestDelete(t *testing.T) {
 		})
 	}
 }
+
+func TestExists(t *testing.T) {
+	tests := []struct {
+		name           string
+		status         int
+		body           string
+		expectedExists bool
+		expectedError  error
+	}{
+		{"exists", http.StatusOK, "", true, nil},
+		{"not found", http.StatusNotFound, testdata.TestFederationNotFoundErr, false, nil},
+		{"not found with empty body", http.StatusNotFound, "", false, nil},
+		{"error", http.StatusForbidden, testdata.TestDoRequestErr, false, iamerrors.ErrForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert := assert.New(t)
+			require := require.New(t)
+
+			federationsAPI := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(federationsAPI.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			httpmock.RegisterResponder(
+				http.MethodHead, testdata.TestURL+federationsIDURL,
+				func(r *http.Request) (*http.Response, error) {
+					return httpmock.NewStringResponse(tt.status, tt.body), nil
+				})
+
+			actual, err := federationsAPI.Exists(context.Background(), "123")
+
+			require.ErrorIs(err, tt.expectedError)
+			assert.Equal(tt.expectedExists, actual)
+		})
+	}
+}
+
+func TestExistsEmptyID(t *testing.T) {
+	federationsAPI := New(&client.BaseClient{
+		HTTPClient: &http.Client{},
+		APIUrl:     testdata.TestURL,
+		AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+	})
+
+	httpmock.ActivateNonDefault(federationsAPI.baseClient.HTTPClient)
+	defer httpmock.DeactivateAndReset()
+
+	actual, err := federationsAPI.Exists(context.Background(), "")
+
+	require.ErrorIs(t, err, iamerrors.ErrFederationIDRequired)
+	assert.False(t, actual)
+	assert.Equal(t, 0, httpmock.GetTotalCallCount())
+}
+
+func TestPreview(t *testing.T) {
+	const previewURL = "v1/federations/123/preview"
+
+	tests := []struct {
+		name             string
+		status           int
+		body             string
+		expectedResponse *FederationPreview
+		expectedError    error
+	}{
+		{
+			"ok", http.StatusOK, testdata.TestPreviewFederationResponse,
+			&FederationPreview{ID: "123", Name: "test_name", Description: "test_description", Alias: "test_alias"},
+			nil,
+		},
+		{"not found", http.StatusNotFound, testdata.TestFederationNotFoundErr, nil, iamerrors.ErrFederationNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert := assert.New(t)
+			require := require.New(t)
+
+			federationsAPI := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(federationsAPI.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			httpmock.RegisterResponder(
+				http.MethodGet, testdata.TestURL+previewURL,
+				func(r *http.Request) (*http.Response, error) {
+					return httpmock.NewStringResponse(tt.status, tt.body), nil
+				})
+
+			actual, err := federationsAPI.Preview(context.Background(), "123")
+
+			require.ErrorIs(err, tt.expectedError)
+			assert.Equal(tt.expectedResponse, actual)
+		})
+	}
+}
+
+func TestPreviewEmptyID(t *testing.T) {
+	federationsAPI := New(&client.BaseClient{
+		HTTPClient: &http.Client{},
+		APIUrl:     testdata.TestURL,
+		AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+	})
+
+	httpmock.ActivateNonDefault(federationsAPI.baseClient.HTTPClient)
+	defer httpmock.DeactivateAndReset()
+
+	actual, err := federationsAPI.Preview(context.Background(), "")
+
+	require.ErrorIs(t, err, iamerrors.ErrFederationIDRequired)
+	assert.Nil(t, actual)
+	assert.Equal(t, 0, httpmock.GetTotalCallCount())
+}

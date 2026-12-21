@@ -64,3 +64,11 @@ type UpdateRequest struct {
 	AutoUsersCreation  *bool   `json:"auto_users_creation,omitempty"`
 	EnableGroupMapping *bool   `json:"enable_group_mappings,omitempty"` //nolint:tagliatelle
 }
+
+// FederationPreview represents preview information about OIDC Federation.
+type FederationPreview struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Alias       string `json:"alias"`
+}
