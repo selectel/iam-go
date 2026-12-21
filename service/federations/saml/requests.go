@@ -84,7 +84,7 @@ func (s *Service) Exists(ctx context.Context, federationID string) (bool, error)
 		Path:   path,
 	})
 	if err != nil {
-		if errors.Is(err, iamerrors.ErrFederationNotFound) {
+		if errors.Is(err, iamerrors.ErrFederationNotFound) || errors.Is(err, iamerrors.ErrNotFound) {
 			return false, nil
 		}
 
@@ -96,11 +96,32 @@ func (s *Service) Exists(ctx context.Context, federationID string) (bool, error)
 }
 
 // Preview returns preview information of Federation using federationID or alias.
+// It uses the common federations preview endpoint; federationID may be an ID or an alias.
 func (s *Service) Preview(ctx context.Context, federationID string) (*FederationPreview, error) {
-	var preview FederationPreview
-	err := s.getFederationResource(ctx, federationID, []string{"preview"}, &preview)
+	if federationID == "" {
+		return nil, iamerrors.Error{Err: iamerrors.ErrFederationIDRequired, Desc: "No federationID was provided."}
+	}
+
+	path, err := url.JoinPath(apiVersion, "federations", federationID, "preview")
 	if err != nil {
+		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	response, err := s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   nil,
+		Method: http.MethodGet,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
 		return nil, err
+	}
+
+	var preview FederationPreview
+
+	err = client.UnmarshalJSON(response, &preview)
+	if err != nil {
+		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
 	}
 
 	return &preview, nil

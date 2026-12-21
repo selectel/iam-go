@@ -22,3 +22,8 @@ type AvailableRole struct {
 type ListResponse struct {
 	Roles []AvailableRole `json:"roles"`
 }
+
+// GetResponse is a response payload for the GET iam/v1/roles/{role_id} endpoint.
+type GetResponse struct {
+	AvailableRole
+}

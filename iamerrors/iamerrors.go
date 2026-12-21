@@ -22,6 +22,8 @@ var (
 	ErrUserIDRequired    = errors.New("USER_ID_REQUIRED")
 	ErrProjectIDRequired = errors.New("PROJECT_ID_REQUIRED")
 	ErrGroupIDRequired   = errors.New("GROUP_ID_REQUIRED")
+	ErrRoleIDRequired    = errors.New("ROLE_ID_REQUIRED")
+	ErrGroupIDsRequired  = errors.New("GROUP_IDS_REQUIRED")
 
 	ErrGroupNameRequired    = errors.New("GROUP_NAME_REQUIRED")
 	ErrGroupRolesRequired   = errors.New("GROUP_ROLES_REQUIRED")
@@ -56,6 +58,9 @@ var (
 
 	ErrInputDataRequired = errors.New("INPUT_DATA_REQUIRED")
 
+	// ErrNotFound is returned when the API responds 404 without an error body (e.g. to HEAD requests).
+	ErrNotFound = errors.New("NOT_FOUND")
+
 	ErrInternalAppError = errors.New("INTERNAL_APP_ERROR")
 
 	ErrUnknown = errors.New("UNKNOWN_ERROR")
@@ -78,6 +83,8 @@ var (
 		ErrUserIDRequired.Error():                  ErrUserIDRequired,
 		ErrProjectIDRequired.Error():               ErrProjectIDRequired,
 		ErrGroupIDRequired.Error():                 ErrGroupIDRequired,
+		ErrRoleIDRequired.Error():                  ErrRoleIDRequired,
+		ErrGroupIDsRequired.Error():                ErrGroupIDsRequired,
 		ErrGroupUserIDsRequired.Error():            ErrGroupUserIDsRequired,
 		ErrGroupNameRequired.Error():               ErrGroupNameRequired,
 		ErrGroupRolesRequired.Error():              ErrGroupRolesRequired,
@@ -102,6 +109,7 @@ var (
 		ErrUserRolesRequired.Error():               ErrUserRolesRequired,
 		ErrUserEmailRequired.Error():               ErrUserEmailRequired,
 		ErrInputDataRequired.Error():               ErrInputDataRequired,
+		ErrNotFound.Error():                        ErrNotFound,
 		ErrInternalAppError.Error():                ErrInternalAppError,
 		ErrUnknown.Error():                         ErrUnknown,
 	}

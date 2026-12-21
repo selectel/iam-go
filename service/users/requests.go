@@ -192,7 +192,7 @@ func (s *Service) ResendInvite(ctx context.Context, userID string) error {
 
 	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
 		Body:   nil,
-		Method: http.MethodPatch,
+		Method: http.MethodPost,
 		Path:   path,
 	})
 	if err != nil {
@@ -243,6 +243,88 @@ func (s *Service) manageRoles(ctx context.Context, method string, userID string,
 	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
 		Body:   bytes.NewReader(body),
 		Method: method,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
+		return err
+	}
+
+	return nil
+}
+
+// AddGroups adds the User with the given userID to Groups.
+func (s *Service) AddGroups(ctx context.Context, userID string, groupIDs []string) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+	if len(groupIDs) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
+	}
+
+	return s.manageGroups(ctx, http.MethodPut, userID, groupIDs)
+}
+
+// DeleteGroups removes the User with the given userID from Groups.
+func (s *Service) DeleteGroups(ctx context.Context, userID string, groupIDs []string) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+	if len(groupIDs) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
+	}
+
+	return s.manageGroups(ctx, http.MethodDelete, userID, groupIDs)
+}
+
+func (s *Service) manageGroups(ctx context.Context, method string, userID string, groupIDs []string) error {
+	path, err := url.JoinPath(apiVersion, "users", userID, "groups")
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+	body, err := json.Marshal(manageGroupsRequest{
+		GroupIds: groupIDs,
+	})
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   bytes.NewReader(body),
+		Method: method,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
+		return err
+	}
+
+	return nil
+}
+
+// Access sends group IDs and roles for the User to POST iam/v1/users/{user_id}/access.
+// The API reference does not specify whether they are added to or replace
+// the User's current groups and roles.
+func (s *Service) Access(ctx context.Context, userID string, input AccessRequest) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+
+	path, err := url.JoinPath(apiVersion, "users", userID, "access")
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+	body, err := json.Marshal(accessRequest{
+		GroupIds: input.GroupIDs,
+		Roles:    input.Roles,
+	})
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   bytes.NewReader(body),
+		Method: http.MethodPost,
 		Path:   path,
 	})
 	if err != nil {

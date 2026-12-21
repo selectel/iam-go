@@ -19,6 +19,15 @@ const TestListRolesResponse = `{
 	]
 }`
 
+const TestGetRoleResponse = `{
+	"id": "member",
+	"category": "general",
+	"description": "Member role",
+	"available_in_onboarding": true,
+	"scopes": ["account", "project"],
+	"subject_types": ["user"]
+}`
+
 const TestDoRequestErr = `{
 	"code": "REQUEST_FORBIDDEN",
 	"message": "You don't have permission to do this"
