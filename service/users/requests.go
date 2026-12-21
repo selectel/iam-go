@@ -301,3 +301,36 @@ func (s *Service) manageGroups(ctx context.Context, method string, userID string
 
 	return nil
 }
+
+// Access sends group IDs and roles for the User to POST iam/v1/users/{user_id}/access.
+// The API reference does not specify whether they are added to or replace
+// the User's current groups and roles.
+func (s *Service) Access(ctx context.Context, userID string, input AccessRequest) error {
+	if userID == "" {
+		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+
+	path, err := url.JoinPath(apiVersion, "users", userID, "access")
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+	body, err := json.Marshal(accessRequest{
+		GroupIds: input.GroupIDs,
+		Roles:    input.Roles,
+	})
+	if err != nil {
+		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   bytes.NewReader(body),
+		Method: http.MethodPost,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
+		return err
+	}
+
+	return nil
+}

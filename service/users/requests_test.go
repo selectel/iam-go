@@ -28,6 +28,7 @@ const (
 	usersIDURL      = "iam/v1/users/123"
 	rolesURL        = "iam/v1/users/123/roles"
 	groupsURL       = "iam/v1/users/123/groups"
+	accessURL       = "iam/v1/users/123/access"
 	resendInviteURL = "iam/v1/users/123/resend_invite"
 )
 
@@ -762,6 +763,81 @@ func TestDeleteGroups(t *testing.T) {
 			tt.prepare()
 
 			err := api.DeleteGroups(context.Background(), tt.userID, tt.groupIDs)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
+		})
+	}
+}
+
+func TestAccess(t *testing.T) {
+	const method = http.MethodPost
+
+	tests := []struct {
+		name          string
+		userID        string
+		input         AccessRequest
+		prepare       func(t *testing.T)
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:   "Test Access return output",
+			userID: "123",
+			input: AccessRequest{
+				GroupIDs: []string{"g1"},
+				Roles:    []roles.Role{{ProjectID: "p1", RoleName: Member, Scope: "project"}},
+			},
+			prepare: func(t *testing.T) {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+accessURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t,
+							`{"group_ids":["g1"],"roles":[{"project_id":"p1","role_name":"member","scope":"project"}]}`,
+							string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:   "Test Access return validation error",
+			userID: "123",
+			input:  AccessRequest{GroupIDs: []string{"g1"}},
+			prepare: func(_ *testing.T) {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+accessURL, func(_ *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusBadRequest,
+							`{"code":"REQUEST_VALIDATION_FAILED","message":"invalid"}`), nil
+					})
+			},
+			expectedError: iamerrors.ErrRequestValidationError,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test Access return error on empty userID",
+			input:         AccessRequest{GroupIDs: []string{"g1"}},
+			prepare:       func(_ *testing.T) {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare(t)
+
+			err := api.Access(context.Background(), tt.userID, tt.input)
 
 			require.ErrorIs(t, err, tt.expectedError)
 			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
