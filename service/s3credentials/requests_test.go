@@ -42,7 +42,7 @@ func TestList(t *testing.T) {
 						return resp, nil
 					})
 			},
-			expectedResponse: &ListResponse{[]Credential{
+			expectedResponse: &ListResponse{Credentials: []Credential{
 				{
 					Name:      "12345",
 					ProjectID: "test-project",

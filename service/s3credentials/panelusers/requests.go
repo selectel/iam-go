@@ -9,6 +9,7 @@ import (
 
 	"github.com/selectel/iam-go/iamerrors"
 	"github.com/selectel/iam-go/internal/client"
+	"github.com/selectel/iam-go/service/s3credentials/schemas"
 )
 
 const apiVersion = "iam/v1"
@@ -103,7 +104,7 @@ func (s *Service) Create(ctx context.Context, userID, name, projectID string) (*
 		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
 	}
 
-	body, err := json.Marshal(createRequest{Name: name, ProjectID: projectID})
+	body, err := json.Marshal(schemas.CreateRequest{Name: name, ProjectID: projectID})
 	if err != nil {
 		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
 	}

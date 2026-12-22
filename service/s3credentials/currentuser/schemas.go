@@ -1,30 +1,16 @@
 package currentuser
 
+import "github.com/selectel/iam-go/service/s3credentials/schemas"
+
 // CreateResponse represents a created S3 Credential of the current user.
 // It contains "secret_key" field, which appears only once and only after creating.
-type CreateResponse struct {
-	Credential
-	SecretKey string `json:"secret_key"`
-}
+type CreateResponse = schemas.CreateResponse
 
 // Credential represents basic information about a Credential.
-type Credential struct {
-	Name      string `json:"name"`
-	ProjectID string `json:"project_id"`
-	AccessKey string `json:"access_key"`
-}
+type Credential = schemas.Credential
 
 // GetResponse represents an S3 Credential of the current user.
-type GetResponse struct {
-	Credential
-}
+type GetResponse = schemas.GetResponse
 
 // ListResponse represents S3 Credentials of the current user.
-type ListResponse struct {
-	Credentials []Credential `json:"credentials"`
-}
-
-type createRequest struct {
-	Name      string `json:"name,omitempty"`
-	ProjectID string `json:"project_id,omitempty"`
-}
+type ListResponse = schemas.ListResponse
