@@ -823,6 +823,13 @@ func TestAccess(t *testing.T) {
 			prepare:       func(_ *testing.T) {},
 			expectedError: iamerrors.ErrUserIDRequired,
 		},
+		{
+			name:          "Test Access return error on empty input",
+			userID:        "123",
+			input:         AccessRequest{GroupIDs: []string{}},
+			prepare:       func(_ *testing.T) {},
+			expectedError: iamerrors.ErrInputDataRequired,
+		},
 	}
 
 	for _, tt := range tests {

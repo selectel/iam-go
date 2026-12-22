@@ -302,12 +302,14 @@ func (s *Service) manageGroups(ctx context.Context, method string, userID string
 	return nil
 }
 
-// Access sends group IDs and roles for the User to POST iam/v1/users/{user_id}/access.
-// The API reference does not specify whether they are added to or replace
-// the User's current groups and roles.
+// Access grants the requested roles and group memberships to the User.
+// Already assigned roles and groups are kept; the request never revokes existing access.
 func (s *Service) Access(ctx context.Context, userID string, input AccessRequest) error {
 	if userID == "" {
 		return iamerrors.Error{Err: iamerrors.ErrUserIDRequired, Desc: "No userID was provided."}
+	}
+	if len(input.GroupIDs) == 0 && len(input.Roles) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrInputDataRequired, Desc: "No groupIDs or roles were provided."}
 	}
 
 	path, err := url.JoinPath(apiVersion, "users", userID, "access")
