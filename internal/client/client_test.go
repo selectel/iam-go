@@ -167,6 +167,7 @@ func TestDoRequest(t *testing.T) {
 func TestDoRequestQuery(t *testing.T) {
 	tests := []struct {
 		name            string
+		apiURL          string
 		path            string
 		query           url.Values
 		expectedRawQ    string
@@ -193,6 +194,14 @@ func TestDoRequestQuery(t *testing.T) {
 			expectedRawQ:    "project_id=p1",
 			expectedURLPath: "/iam/v1/users/credentials",
 		},
+		{
+			name:            "Test DoRequest merges query with the one of APIUrl",
+			apiURL:          testdata.TestURL + "?region=ru-1&project_id=base",
+			path:            "iam/v1/users",
+			query:           url.Values{"project_id": {"p1"}},
+			expectedRawQ:    "project_id=p1&region=ru-1",
+			expectedURLPath: "/iam/v1/users",
+		},
 	}
 
 	for _, tt := range tests {
@@ -200,9 +209,14 @@ func TestDoRequestQuery(t *testing.T) {
 			assert := assert.New(t)
 			require := require.New(t)
 
+			apiURL := tt.apiURL
+			if apiURL == "" {
+				apiURL = testdata.TestURL
+			}
+
 			baseClient := &BaseClient{
 				HTTPClient: &http.Client{},
-				APIUrl:     testdata.TestURL,
+				APIUrl:     apiURL,
 				AuthMethod: &KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
 				UserAgent:  testdata.TestUserAgent,
 			}

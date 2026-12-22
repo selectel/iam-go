@@ -53,7 +53,11 @@ func (bc *BaseClient) DoRequest(ctx context.Context, input DoRequestInput) ([]by
 	}
 
 	if len(input.Query) > 0 {
-		request.URL.RawQuery = input.Query.Encode()
+		query := request.URL.Query()
+		for key, values := range input.Query {
+			query[key] = values
+		}
+		request.URL.RawQuery = query.Encode()
 	}
 
 	request.Header.Set("X-Auth-Token", bc.AuthMethod.GetKeystoneToken())
