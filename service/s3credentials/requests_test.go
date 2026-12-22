@@ -248,6 +248,7 @@ func TestDelete(t *testing.T) {
 func TestNewSubservices(t *testing.T) {
 	s := New(&client.BaseClient{})
 
+	assert.NotNil(t, s.ServiceUsers)
 	assert.NotNil(t, s.PanelUsers)
 	assert.NotNil(t, s.CurrentUser)
 	assert.NotNil(t, s.Search)

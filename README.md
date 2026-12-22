@@ -25,7 +25,7 @@ You can use this library to work with the following objects of the Selectel IAM 
 * [roles](https://pkg.go.dev/github.com/selectel/iam-go/service/roles)
 * [me](https://pkg.go.dev/github.com/selectel/iam-go/service/me)
 * [projects](https://pkg.go.dev/github.com/selectel/iam-go/service/projects)
-* [s3credentials](https://pkg.go.dev/github.com/selectel/iam-go/service/s3credentials) — also contains the subservices `PanelUsers`, `CurrentUser` and `Search`
+* [s3credentials](https://pkg.go.dev/github.com/selectel/iam-go/service/s3credentials) — also contains the subservices `ServiceUsers`, `PanelUsers`, `CurrentUser` and `Search`
 * [federations (saml)](https://pkg.go.dev/github.com/selectel/iam-go/service/federations/saml)
 * [federations (oidc)](https://pkg.go.dev/github.com/selectel/iam-go/service/federations/oidc)
 
