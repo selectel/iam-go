@@ -47,3 +47,32 @@ func (s *Service) List(ctx context.Context) (*ListResponse, error) {
 	}
 	return &roles, nil
 }
+
+// Get returns the role with the given ID.
+func (s *Service) Get(ctx context.Context, roleID string) (*GetResponse, error) {
+	if roleID == "" {
+		return nil, iamerrors.Error{Err: iamerrors.ErrRoleIDRequired, Desc: "No roleID was provided."}
+	}
+
+	path, err := url.JoinPath(apiVersion, "roles", roleID)
+	if err != nil {
+		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+
+	response, err := s.baseClient.DoRequest(ctx, client.DoRequestInput{
+		Body:   nil,
+		Method: http.MethodGet,
+		Path:   path,
+	})
+	if err != nil {
+		//nolint:wrapcheck // DoRequest already wraps the error.
+		return nil, err
+	}
+
+	var role GetResponse
+	err = client.UnmarshalJSON(response, &role)
+	if err != nil {
+		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
+	}
+	return &role, nil
+}

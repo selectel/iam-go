@@ -1,6 +1,7 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -15,6 +16,9 @@ type DoRequestInput struct {
 	Body   io.Reader
 	Method string
 	Path   string
+
+	// Query contains optional URL query parameters, encoded with url.Values.Encode.
+	Query url.Values
 }
 
 type BaseClient struct {
@@ -48,6 +52,14 @@ func (bc *BaseClient) DoRequest(ctx context.Context, input DoRequestInput) ([]by
 		return nil, iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
 	}
 
+	if len(input.Query) > 0 {
+		query := request.URL.Query()
+		for key, values := range input.Query {
+			query[key] = values
+		}
+		request.URL.RawQuery = query.Encode()
+	}
+
 	request.Header.Set("X-Auth-Token", bc.AuthMethod.GetKeystoneToken())
 	if input.Body != nil {
 		request.Header.Set("Content-Type", "application/json")
@@ -78,6 +90,10 @@ func decodeError(statusCode int, body []byte) error {
 	if statusCode == http.StatusUnauthorized {
 		errDescription := string(body)
 		return iamerrors.Error{Err: iamerrors.ErrAuthTokenUnathorized, Desc: errDescription}
+	}
+
+	if statusCode == http.StatusNotFound && len(bytes.TrimSpace(body)) == 0 {
+		return iamerrors.Error{Err: iamerrors.ErrNotFound, Desc: "Resource was not found."}
 	}
 
 	var eg ErrorGeneric

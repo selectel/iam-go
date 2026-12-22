@@ -27,6 +27,8 @@ const (
 	usersURL        = "iam/v1/users"
 	usersIDURL      = "iam/v1/users/123"
 	rolesURL        = "iam/v1/users/123/roles"
+	groupsURL       = "iam/v1/users/123/groups"
+	accessURL       = "iam/v1/users/123/access"
 	resendInviteURL = "iam/v1/users/123/resend_invite"
 )
 
@@ -418,7 +420,7 @@ func TestResendInvite(t *testing.T) {
 			},
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodPatch, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
+					http.MethodPost, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusNoContent, "")
 						return resp, nil
 					})
@@ -432,7 +434,7 @@ func TestResendInvite(t *testing.T) {
 			},
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodPatch, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
+					http.MethodPost, testdata.TestURL+resendInviteURL, func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusForbidden, testdata.TestDoRequestErr)
 						return resp, nil
 					})
@@ -600,6 +602,253 @@ func TestUnassignRoles(t *testing.T) {
 			err := usersAPI.UnassignRoles(ctx, tt.args.userID, tt.args.roles)
 
 			require.ErrorIs(err, tt.expectedError)
+		})
+	}
+}
+
+func TestAddGroups(t *testing.T) {
+	const method = http.MethodPut
+
+	tests := []struct {
+		name          string
+		userID        string
+		groupIDs      []string
+		prepare       func()
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:     "Test AddGroups return output",
+			userID:   "123",
+			groupIDs: []string{"g1", "g2"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t, `{"group_ids":["g1","g2"]}`, string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:     "Test AddGroups return not found error",
+			userID:   "123",
+			groupIDs: []string{"g1"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusNotFound, testdata.TestUserNotFoundErr), nil
+					})
+			},
+			expectedError: iamerrors.ErrUserNotFound,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test AddGroups return error on empty userID",
+			groupIDs:      []string{"g1"},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+		{
+			name:          "Test AddGroups return error on empty groupIDs",
+			userID:        "123",
+			groupIDs:      []string{},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+		{
+			name:          "Test AddGroups return error on nil groupIDs",
+			userID:        "123",
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare()
+
+			err := api.AddGroups(context.Background(), tt.userID, tt.groupIDs)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
+		})
+	}
+}
+
+func TestDeleteGroups(t *testing.T) {
+	const method = http.MethodDelete
+
+	tests := []struct {
+		name          string
+		userID        string
+		groupIDs      []string
+		prepare       func()
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:     "Test DeleteGroups return output",
+			userID:   "123",
+			groupIDs: []string{"g1", "g2"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t, `{"group_ids":["g1","g2"]}`, string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:     "Test DeleteGroups return not found error",
+			userID:   "123",
+			groupIDs: []string{"g1"},
+			prepare: func() {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+groupsURL, func(r *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusNotFound, testdata.TestUserNotFoundErr), nil
+					})
+			},
+			expectedError: iamerrors.ErrUserNotFound,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test DeleteGroups return error on empty userID",
+			groupIDs:      []string{"g1"},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+		{
+			name:          "Test DeleteGroups return error on empty groupIDs",
+			userID:        "123",
+			groupIDs:      []string{},
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+		{
+			name:          "Test DeleteGroups return error on nil groupIDs",
+			userID:        "123",
+			prepare:       func() {},
+			expectedError: iamerrors.ErrGroupIDsRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare()
+
+			err := api.DeleteGroups(context.Background(), tt.userID, tt.groupIDs)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
+		})
+	}
+}
+
+func TestAccess(t *testing.T) {
+	const method = http.MethodPost
+
+	tests := []struct {
+		name          string
+		userID        string
+		input         AccessRequest
+		prepare       func(t *testing.T)
+		expectedError error
+		expectedCalls int
+	}{
+		{
+			name:   "Test Access return output",
+			userID: "123",
+			input: AccessRequest{
+				GroupIDs: []string{"g1"},
+				Roles:    []roles.Role{{ProjectID: "p1", RoleName: Member, Scope: "project"}},
+			},
+			prepare: func(t *testing.T) {
+				t.Helper()
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+accessURL, func(r *http.Request) (*http.Response, error) {
+						body, err := io.ReadAll(r.Body)
+						require.NoError(t, err)
+						assert.JSONEq(t,
+							`{"group_ids":["g1"],"roles":[{"project_id":"p1","role_name":"member","scope":"project"}]}`,
+							string(body))
+
+						return httpmock.NewStringResponse(http.StatusNoContent, ""), nil
+					})
+			},
+			expectedCalls: 1,
+		},
+		{
+			name:   "Test Access return validation error",
+			userID: "123",
+			input:  AccessRequest{GroupIDs: []string{"g1"}},
+			prepare: func(_ *testing.T) {
+				httpmock.RegisterResponder(
+					method, testdata.TestURL+accessURL, func(_ *http.Request) (*http.Response, error) {
+						return httpmock.NewStringResponse(http.StatusBadRequest,
+							`{"code":"REQUEST_VALIDATION_FAILED","message":"invalid"}`), nil
+					})
+			},
+			expectedError: iamerrors.ErrRequestValidationError,
+			expectedCalls: 1,
+		},
+		{
+			name:          "Test Access return error on empty userID",
+			input:         AccessRequest{GroupIDs: []string{"g1"}},
+			prepare:       func(_ *testing.T) {},
+			expectedError: iamerrors.ErrUserIDRequired,
+		},
+		{
+			name:          "Test Access return error on empty input",
+			userID:        "123",
+			input:         AccessRequest{GroupIDs: []string{}},
+			prepare:       func(_ *testing.T) {},
+			expectedError: iamerrors.ErrInputDataRequired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			api := New(&client.BaseClient{
+				HTTPClient: &http.Client{},
+				APIUrl:     testdata.TestURL,
+				AuthMethod: &client.KeystoneTokenAuth{KeystoneToken: testdata.TestToken},
+			})
+
+			httpmock.ActivateNonDefault(api.baseClient.HTTPClient)
+			defer httpmock.DeactivateAndReset()
+
+			tt.prepare(t)
+
+			err := api.Access(context.Background(), tt.userID, tt.input)
+
+			require.ErrorIs(t, err, tt.expectedError)
+			assert.Equal(t, tt.expectedCalls, httpmock.GetTotalCallCount())
 		})
 	}
 }

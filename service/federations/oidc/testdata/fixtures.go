@@ -80,3 +80,10 @@ const TestUserOrGroupNotFoundErr = `{
 	"code": "USER_OR_GROUP_NOT_FOUND",
 	"message": "User or group not found"
 }`
+
+const TestPreviewFederationResponse = `{
+	"id": "123",
+	"name": "test_name",
+	"description": "test_description",
+	"alias": "test_alias"
+}`

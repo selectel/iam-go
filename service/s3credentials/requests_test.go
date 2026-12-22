@@ -42,7 +42,7 @@ func TestList(t *testing.T) {
 						return resp, nil
 					})
 			},
-			expectedResponse: &ListResponse{[]Credential{
+			expectedResponse: &ListResponse{Credentials: []Credential{
 				{
 					Name:      "12345",
 					ProjectID: "test-project",
@@ -243,4 +243,13 @@ func TestDelete(t *testing.T) {
 			require.ErrorIs(err, tt.expectedError)
 		})
 	}
+}
+
+func TestNewSubservices(t *testing.T) {
+	s := New(&client.BaseClient{})
+
+	assert.NotNil(t, s.ServiceUsers)
+	assert.NotNil(t, s.PanelUsers)
+	assert.NotNil(t, s.CurrentUser)
+	assert.NotNil(t, s.Search)
 }

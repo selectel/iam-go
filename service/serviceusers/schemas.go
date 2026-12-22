@@ -69,7 +69,3 @@ type updateRequest struct {
 	Name     string `json:"name,omitempty"`
 	Password string `json:"password,omitempty"`
 }
-
-type manageRolesRequest struct {
-	Roles []roles.Role `json:"roles"`
-}

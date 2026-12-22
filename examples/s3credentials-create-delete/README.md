@@ -1,6 +1,6 @@
 # Create & Delete S3 Credentials
 
-This example program demonstrates how to manage creating and deleting S3 Credentials for a Service User.
+This example program demonstrates how to manage creating and deleting S3 Credentials for a Service User with the `S3Credentials.ServiceUsers` subservice.
 
 The part of deleting a just-created credentials is disabled by `deleteAfterRun` variable.
 

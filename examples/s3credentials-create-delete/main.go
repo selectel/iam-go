@@ -38,7 +38,7 @@ func main() {
 	}
 
 	// Get the S3 Credentials API instance.
-	s3CredAPI := iamClient.S3Credentials
+	s3CredAPI := iamClient.S3Credentials.ServiceUsers
 
 	// Prepare an empty context.
 	ctx := context.Background()

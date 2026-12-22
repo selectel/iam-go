@@ -64,3 +64,8 @@ const TestDoRequestErr = `{
 	"code": "REQUEST_FORBIDDEN",
 	"message": "You don't have permission to do this"
 }`
+
+const TestUserNotFoundErr = `{
+	"code": "USER_NOT_FOUND",
+	"message": "User not found"
+}`

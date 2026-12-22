@@ -1,25 +1,13 @@
 package s3credentials
 
-// CreateResponse represents a S3 Credentials for the given user.
+import "github.com/selectel/iam-go/service/s3credentials/schemas"
+
+// CreateResponse represents a created S3 Credential of a Service User.
 // It contains "secret_key" field, which appears only once and only after creating.
-type CreateResponse struct {
-	Credential
-	SecretKey string `json:"secret_key"`
-}
+type CreateResponse = schemas.CreateResponse
 
 // Credential represents basic information about a Credential.
-type Credential struct {
-	Name      string `json:"name"`
-	ProjectID string `json:"project_id"`
-	AccessKey string `json:"access_key"`
-}
+type Credential = schemas.Credential
 
-// ListResponse represents an S3 Credentials for the given user.
-type ListResponse struct {
-	Credentials []Credential `json:"credentials"`
-}
-
-type createRequest struct {
-	Name      string `json:"name,omitempty"`
-	ProjectID string `json:"project_id,omitempty"`
-}
+// ListResponse represents S3 Credentials of a Service User.
+type ListResponse = schemas.ListResponse

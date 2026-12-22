@@ -302,6 +302,19 @@ func TestExists(t *testing.T) {
 			expectedError:  nil,
 		},
 		{
+			name: "not found with empty body",
+			prepare: func() {
+				httpmock.RegisterResponder(
+					http.MethodHead, testdata.TestURL+federationExternalGroupMappingURL,
+					func(r *http.Request) (*http.Response, error) {
+						resp := httpmock.NewStringResponse(http.StatusNotFound, "")
+						return resp, nil
+					})
+			},
+			expectedExists: false,
+			expectedError:  nil,
+		},
+		{
 			name: "error",
 			prepare: func() {
 				httpmock.RegisterResponder(

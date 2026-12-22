@@ -433,6 +433,19 @@ func TestExists(t *testing.T) {
 			expectedError:  nil,
 		},
 		{
+			name: "not found with empty body",
+			prepare: func() {
+				httpmock.RegisterResponder(
+					http.MethodHead, testdata.TestURL+federationsIDURL,
+					func(r *http.Request) (*http.Response, error) {
+						resp := httpmock.NewStringResponse(http.StatusNotFound, "")
+						return resp, nil
+					})
+			},
+			expectedExists: false,
+			expectedError:  nil,
+		},
+		{
 			name: "error",
 			prepare: func() {
 				httpmock.RegisterResponder(
@@ -473,6 +486,8 @@ func TestExists(t *testing.T) {
 }
 
 func TestPreview(t *testing.T) {
+	const previewURL = "v1/federations/123/preview"
+
 	tests := []struct {
 		name             string
 		prepare          func()
@@ -483,7 +498,7 @@ func TestPreview(t *testing.T) {
 			name: "ok",
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodGet, testdata.TestURL+federationsIDURL+"/preview",
+					http.MethodGet, testdata.TestURL+previewURL,
 					func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusOK, testdata.TestPreviewFederationResponse)
 						return resp, nil
@@ -501,7 +516,7 @@ func TestPreview(t *testing.T) {
 			name: "error",
 			prepare: func() {
 				httpmock.RegisterResponder(
-					http.MethodGet, testdata.TestURL+federationsIDURL+"/preview",
+					http.MethodGet, testdata.TestURL+previewURL,
 					func(r *http.Request) (*http.Response, error) {
 						resp := httpmock.NewStringResponse(http.StatusForbidden, testdata.TestDoRequestErr)
 						return resp, nil
