@@ -9,6 +9,7 @@ import (
 
 	"github.com/selectel/iam-go/iamerrors"
 	"github.com/selectel/iam-go/internal/client"
+	"github.com/selectel/iam-go/internal/useraccess"
 	"github.com/selectel/iam-go/service/roles"
 )
 
@@ -213,7 +214,8 @@ func (s *Service) AssignRoles(ctx context.Context, userID string, roles []roles.
 		return iamerrors.Error{Err: iamerrors.ErrUserRolesRequired, Desc: "No roles for User was provided."}
 	}
 
-	return s.manageRoles(ctx, http.MethodPut, userID, roles)
+	//nolint:wrapcheck // useraccess already wraps the error.
+	return useraccess.ManageRoles(ctx, s.baseClient, http.MethodPut, "users", userID, roles)
 }
 
 // UnassignRoles removes roles from a User with the given userID.
@@ -225,32 +227,8 @@ func (s *Service) UnassignRoles(ctx context.Context, userID string, roles []role
 		return iamerrors.Error{Err: iamerrors.ErrUserRolesRequired, Desc: "No roles for User was provided."}
 	}
 
-	return s.manageRoles(ctx, http.MethodDelete, userID, roles)
-}
-
-func (s *Service) manageRoles(ctx context.Context, method string, userID string, roles []roles.Role) error {
-	path, err := url.JoinPath(apiVersion, "users", userID, "roles")
-	if err != nil {
-		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
-	}
-	body, err := json.Marshal(manageRolesRequest{
-		Roles: roles,
-	})
-	if err != nil {
-		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
-	}
-
-	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
-		Body:   bytes.NewReader(body),
-		Method: method,
-		Path:   path,
-	})
-	if err != nil {
-		//nolint:wrapcheck // DoRequest already wraps the error.
-		return err
-	}
-
-	return nil
+	//nolint:wrapcheck // useraccess already wraps the error.
+	return useraccess.ManageRoles(ctx, s.baseClient, http.MethodDelete, "users", userID, roles)
 }
 
 // AddGroups adds the User with the given userID to Groups.
@@ -262,7 +240,8 @@ func (s *Service) AddGroups(ctx context.Context, userID string, groupIDs []strin
 		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
 	}
 
-	return s.manageGroups(ctx, http.MethodPut, userID, groupIDs)
+	//nolint:wrapcheck // useraccess already wraps the error.
+	return useraccess.ManageGroups(ctx, s.baseClient, http.MethodPut, "users", userID, groupIDs)
 }
 
 // DeleteGroups removes the User with the given userID from Groups.
@@ -274,32 +253,8 @@ func (s *Service) DeleteGroups(ctx context.Context, userID string, groupIDs []st
 		return iamerrors.Error{Err: iamerrors.ErrGroupIDsRequired, Desc: "No groupIDs were provided."}
 	}
 
-	return s.manageGroups(ctx, http.MethodDelete, userID, groupIDs)
-}
-
-func (s *Service) manageGroups(ctx context.Context, method string, userID string, groupIDs []string) error {
-	path, err := url.JoinPath(apiVersion, "users", userID, "groups")
-	if err != nil {
-		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
-	}
-	body, err := json.Marshal(manageGroupsRequest{
-		GroupIds: groupIDs,
-	})
-	if err != nil {
-		return iamerrors.Error{Err: iamerrors.ErrInternalAppError, Desc: err.Error()}
-	}
-
-	_, err = s.baseClient.DoRequest(ctx, client.DoRequestInput{
-		Body:   bytes.NewReader(body),
-		Method: method,
-		Path:   path,
-	})
-	if err != nil {
-		//nolint:wrapcheck // DoRequest already wraps the error.
-		return err
-	}
-
-	return nil
+	//nolint:wrapcheck // useraccess already wraps the error.
+	return useraccess.ManageGroups(ctx, s.baseClient, http.MethodDelete, "users", userID, groupIDs)
 }
 
 // Access grants the requested roles and group memberships to the User.

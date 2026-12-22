@@ -86,14 +86,6 @@ type UpdateResponse struct {
 	User
 }
 
-type manageRolesRequest struct {
-	Roles []roles.Role `json:"roles"`
-}
-
-type manageGroupsRequest struct {
-	GroupIds []string `json:"group_ids"`
-}
-
 // AccessRequest represents the group IDs and roles sent to the User access endpoint.
 type AccessRequest struct {
 	GroupIDs []string
